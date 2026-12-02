@@ -10,7 +10,6 @@ public class LiftTrigger : MonoBehaviour
 
     private void OnTriggerEnter2D (Collider2D collision)
     {
-        Debug.Log("in");
         if(collision.tag == "GroundTrigger")
         {
             JointMotor2D motor = _sliderJoint.motor;
@@ -21,7 +20,6 @@ public class LiftTrigger : MonoBehaviour
 
     private void OnTriggerExit2D (Collider2D collision)
     {
-        Debug.Log("out");
         if(collision.tag == "GroundTrigger")
         {
             JointMotor2D motor = _sliderJoint.motor;

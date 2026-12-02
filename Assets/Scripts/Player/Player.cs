@@ -4,8 +4,10 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class Player : MonoBehaviour
+[RequireComponent(typeof(Health))]
+public class Player : MonoBehaviour, IDamagable
 {
+    public Health health { get; set; }
     public float speed;
     public float jumpForce;
     public float attackPower;
@@ -17,6 +19,11 @@ public class Player : MonoBehaviour
     [NonSerialized] public Dictionary<string, PlayerState> playerStates;
     private PlayerState _currentState;
 
+    public void Awake ()
+    {
+        health = GetComponent<Health>();
+        health.GetDamageAction += GetDamage;
+    }
 
     void Start ()
     {
@@ -30,7 +37,10 @@ public class Player : MonoBehaviour
             { "King Idle", new IdleState(this) },
             { "King Run", new WalkState(this) },
             { "King Jump", new JumpState(this) },
-            { "King Beats", new BeatsState(this) }
+            { "King Beats", new BeatsState(this) },
+            { "King Death", new DeathState(this) },
+            { "King Get Damage", new GetDamageState(this) }
+
         };
 
         _currentState = playerStates["King Idle"];
@@ -38,7 +48,8 @@ public class Player : MonoBehaviour
 
     public void ChangeState (PlayerState nextState)
     {
-        if(!isBeats)
+        if((!isBeats && _currentState != playerStates["King Death"]) 
+            || nextState == playerStates["King Idle"])
         {
             _currentState.Exit();
             _currentState = nextState;
@@ -51,7 +62,11 @@ public class Player : MonoBehaviour
         _currentState.Tick();
         if (transform.position.y <= -4f)
         {
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            health.isAlive = false;
+        }
+        if (!health.isAlive)
+        {
+            ChangeState(playerStates["King Death"]);
         }
     }
 
@@ -60,8 +75,12 @@ public class Player : MonoBehaviour
         _currentState.FixedTick();
     }
 
-    public void EndAttack ()
+    public void GetDamage () => ChangeState(playerStates["King Get Damage"]);
+    public void EndGetDamage ()  => ChangeState(playerStates["King Idle"]);
+    public void EndAttack () => isBeats = false;
+
+    public void ReloadScene ()
     {
-        isBeats = false;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 }

@@ -6,6 +6,10 @@ public class WalkState : PlayerState
     public WalkState (Player player) : base(player) { }
 
     public override void Enter () => player.playerAnimator.Play("King Run");
+    public override void Exit ()
+    {
+        player.rigidbody.linearVelocity *= 0f ;
+    }
     public override void Tick ()
     {
         if(player.playerInput.Horizontal == 0f && player.onGround && player)
@@ -16,7 +20,7 @@ public class WalkState : PlayerState
         {
             player.ChangeState(player.playerStates["King Jump"]);
         }
-        if (player.playerInput.Beats)
+        if(player.playerInput.Beats)
         {
             player.ChangeState(player.playerStates["King Beats"]);
         }

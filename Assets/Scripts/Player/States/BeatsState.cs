@@ -23,7 +23,6 @@ public class BeatsState:PlayerState
     {
         if(!player.isBeats)
         {
-            Debug.Log("кончаю");
             player.ChangeState(player.playerStates["King Idle"]);
         }
     }

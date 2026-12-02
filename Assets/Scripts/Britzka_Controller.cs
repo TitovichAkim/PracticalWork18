@@ -48,6 +48,7 @@ public class Britzka_Controller : MonoBehaviour
     void Run (Collider2D collision)
     {
         collision.GetComponentInParent<SpriteRenderer>().sortingLayerName = "PlayerInBackspace";
+
         foreach(var board in boards)
         {
             board.gameObject.SetActive(true);
